@@ -15,7 +15,7 @@ Constancias de retención (IIBB, Ganancias, IVA) que llegan por mail o a una car
 | 04 · Excepciones | Alícuota mayor a la del padrón (borrador de reclamo) y lectura dudosa (confirmar importe). |
 | 05 · Resultado | Crédito fiscal por impuesto y jurisdicción, asiento resumido y descarga en CSV/Excel. |
 | 06 · El número | Horas recuperadas por mes con supuestos editables. |
-| + · Probá la tuya | Subir una constancia propia (PDF, foto o texto): se lee, se puede corregir, pasa por los controles y se ve cómo queda en el ERP, el CRM y un tablero. |
+| + · Probá la tuya | Subir una constancia propia (PDF, foto o texto): se lee, se puede corregir, pasa por los controles y se ve cómo queda en el ERP y en un tablero. |
 
 ## Para presentar
 
