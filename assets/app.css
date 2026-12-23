@@ -215,9 +215,9 @@ label.lbl{display:block;font-size:13px;font-weight:600;margin:16px 0 5px}
 .bars .x i.ba{background:var(--navy)}.bars .x i.bb{background:var(--electric)}
 .bars .r{text-align:right}
 
-/* vistas simuladas de sistemas: imitan al ERP y al CRM, no llevan la marca */
-.erp,.crm{font-family:Arial,Helvetica,sans-serif;font-size:12px;overflow:auto}
-.erp th,.crm th{font-family:inherit;font-weight:normal;font-size:11px}
+/* vista simulada del ERP: no lleva la marca */
+.erp{font-family:Arial,Helvetica,sans-serif;font-size:12px;overflow:auto}
+.erp th{font-family:inherit;font-weight:normal;font-size:11px}
 .erp{border:1px solid #9aa7b4;background:#f4f6f8;color:#1d2d3e}
 .erp-t{display:flex;justify-content:space-between;gap:10px;background:#354a5f;color:#fff;padding:8px 12px;font-size:13px}
 .erp-h{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 14px;padding:10px 12px;border-bottom:1px solid #c3ccd5;background:#fff}
@@ -227,25 +227,12 @@ label.lbl{display:block;font-size:13px;font-weight:600;margin:16px 0 5px}
 .erp-g td{border-bottom:1px solid #e1e6eb;padding:5px 8px;background:#fff!important}
 .erp-f{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;background:#eef1f4}
 .erp-f .okc{color:#0b6b33}.erp-f .wrc{color:#a84a00}
-.crm{border:1px solid #d8dde6;border-radius:6px;background:#f3f3f3;color:#181818}
-.crm-h{display:flex;gap:10px;align-items:center;background:#fff;padding:12px 14px;border-bottom:1px solid #d8dde6}
-.crm-ic{width:34px;height:34px;border-radius:4px;background:#5867c9;color:#fff;display:flex;align-items:center;justify-content:center}
-.crm-k{font-size:11px;color:#706e6b}.crm-n{font-size:17px;font-weight:bold}
-.crm-hl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:#fff;padding:8px 14px 12px}
-.crm-hl label{display:block;font-size:11px;color:#706e6b}
-.crm-rl{background:#fff;margin:10px;border:1px solid #d8dde6;border-radius:4px}
-.crm-rt{padding:8px 12px;font-weight:bold;border-bottom:1px solid #d8dde6}
-.crm-rl table{font-size:12px}
-.crm-rl th{background:#fafaf9;color:#514f4d}
-.crm-rl td{background:#fff!important}
-.crm-rl a{color:#0b5cab;text-decoration:underline}
-.crm-act{margin:0 10px 10px;background:#fff;border:1px solid #d8dde6;border-radius:4px;padding:8px 12px}
 
 @media(max-width:920px){
   .wrap,header,footer{padding-left:16px;padding-right:16px}
   .grid2,.grid2.par,.grid3,.hero,.num,.exc .cb{grid-template-columns:minmax(0,1fr)}
   .hero{gap:26px}
-  .kpis,.erp-h,.crm-hl{grid-template-columns:1fr 1fr}
+  .kpis,.erp-h{grid-template-columns:1fr 1fr}
   .cap{padding:12px 16px}
   .cap .tag{display:none}
 }

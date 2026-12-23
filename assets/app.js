@@ -23,8 +23,7 @@ var ICO = {
   mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/>',
   carpeta: '<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v6.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5z"/>',
   doc: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
-  foto: '<path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.2"/>',
-  empresa: '<path d="M5 21V4h9v17M14 9h5v12M3 21h18M8 8h3M8 12h3M8 16h3"/>'
+  foto: '<path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.2"/>'
 };
 function ico(k) { return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + ICO[k] + '</svg>'; }
 
@@ -586,7 +585,7 @@ function sistemasTry(c, ok) {
   var desc = (c.impuesto === 'GAN' ? 'Ret. Ganancias' : c.impuesto === 'IVA' ? 'Ret. IVA' : 'Ret. IIBB ' + (c.jurisdiccion || '')) + ' ' + (c.numero || '');
   var cli = 'C' + String(c.cuitAgente || '').replace(/\D/g, '').slice(2, 10);
   var nfm = function (n) { return Number(n || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
-  var tabs = [['sap', T('ERP · asiento (estilo SAP)', 'ERP · journal entry (SAP-style)')], ['crm', T('CRM · ficha del cliente (estilo Salesforce)', 'CRM · customer record (Salesforce-style)')], ['dash', T('Tablero de retenciones', 'Withholdings dashboard')]];
+  var tabs = [['sap', T('ERP · asiento (estilo SAP)', 'ERP · journal entry (SAP-style)')], ['dash', T('Tablero de retenciones', 'Withholdings dashboard')]];
   var html = '<div class="sub">' + T('Cómo queda en tus sistemas', 'How it lands in your systems') + '</div>' +
     '<div class="stabs" id="t-vt">' + tabs.map(function (t) { return '<button class="stab' + (TRY.vista === t[0] ? ' on' : '') + '" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
   if (TRY.vista === 'sap') {
@@ -598,14 +597,6 @@ function sistemasTry(c, ok) {
       '<tr><td>002</td><td>15</td><td>' + cli + '</td><td>' + esc(c.agente || '') + '</td><td style="text-align:right">' + nfm(c.importe) + '-</td><td>' + esc(c.numero || '') + '</td></tr>' +
       '</tbody></table><div class="erp-f"><span>' + T('Debe', 'Debit') + ' ' + nfm(c.importe) + ' · ' + T('Haber', 'Credit') + ' ' + nfm(c.importe) + ' · ' + T('Saldo', 'Balance') + ' 0,00</span><span class="' + (ok ? 'okc' : 'wrc') + '">' + (ok ? '● ' + T('Se contabiliza al aprobar el lote', 'Posts when the batch is approved') : '● ' + T('No se contabiliza: está en excepciones', 'Not posted: it is in exceptions')) + '</span></div></div>' +
       '<p class="note" style="margin-top:6px">' + T('Vista simulada. En el cliente se carga por BAPI, IDoc o archivo de carga masiva, con la sociedad, cuentas y clase de documento que use. CT 40 = debe a cuenta de mayor, CT 15 = haber al cliente (compensa la partida abierta).', 'Simulated view. At the client it loads via BAPI, IDoc or a bulk upload file, with its own company code, accounts and document type. PK 40 = G/L debit, PK 15 = customer credit (clears the open item).') + '</p>';
-  } else if (TRY.vista === 'crm') {
-    var regs = [{ n: c.numero, i: c.impuesto + (c.jurisdiccion ? ' ' + c.jurisdiccion : ''), f: fdoc, m: c.importe, e: est, nuevo: 1 }].concat(TRY.hist.filter(function (h) { return h.cuitAgente === c.cuitAgente && h.numero !== c.numero; }).map(function (h) { return { n: h.numero, i: h.impuesto + (h.jurisdiccion ? ' ' + h.jurisdiccion : ''), f: (h.fecha || '').split('-').reverse().join('.'), m: h.importe, e: h.estado }; }));
-    html += '<div class="crm"><div class="crm-h"><div class="crm-ic">' + ico('empresa') + '</div><div><div class="crm-k">' + T('Cuenta', 'Account') + '</div><div class="crm-n">' + esc(c.agente || T('(sin nombre)', '(no name)')) + '</div></div></div>' +
-      '<div class="crm-hl">' + [['CUIT', c.cuitAgente], [T('Tipo', 'Type'), T('Cliente · agente de retención', 'Customer · withholding agent')], [T('Retenciones del mes', 'Withholdings this month'), ars(regs.reduce(function (s, r) { return s + (Number(r.m) || 0); }, 0))], [T('Excepciones abiertas', 'Open exceptions'), regs.filter(function (r) { return /excep/i.test(r.e); }).length]].map(function (f) { return '<div><label>' + f[0] + '</label><span>' + esc(f[1]) + '</span></div>'; }).join('') + '</div>' +
-      '<div class="crm-rl"><div class="crm-rt">' + T('Retenciones', 'Withholdings') + ' (' + regs.length + ')</div><table><thead><tr><th>' + T('Constancia', 'Certificate') + '</th><th>' + T('Impuesto', 'Tax') + '</th><th>' + T('Fecha', 'Date') + '</th><th style="text-align:right">' + T('Importe', 'Amount') + '</th><th>' + T('Estado', 'Status') + '</th></tr></thead><tbody>' +
-      regs.map(function (r) { return '<tr' + (r.nuevo ? ' class="new"' : '') + '><td><a>' + esc(r.n || '—') + '</a></td><td>' + esc(r.i) + '</td><td>' + esc(r.f) + '</td><td style="text-align:right">' + ars(r.m) + '</td><td>' + esc(r.e) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
-      '<div class="crm-act"><b>' + T('Actividad', 'Activity') + '</b> · ' + (ok ? T('Se registró la retención en la cuenta del cliente.', 'The withholding was logged on the customer account.') : T('Se abrió una tarea para Administración: revisar la constancia antes de cargarla.', 'A task was opened for Finance: review the certificate before loading it.')) + '</div></div>' +
-      '<p class="note" style="margin-top:6px">' + T('Vista simulada. En el CRM queda como objeto «Retención» relacionado a la cuenta del cliente, para que comercial vea qué le retienen y qué está en reclamo.', 'Simulated view. In the CRM it becomes a "Withholding" object related to the customer account, so sales sees what is withheld and what is being claimed.') + '</p>';
   } else {
     var R = resumenLote(CONSTANCIAS), por = {};
     R.lineas.forEach(function (l) { var k = l.impuesto === 'IIBB' ? 'IIBB ' + l.jurisdiccion : l.impuesto === 'GAN' ? T('Ganancias', 'Income tax') : T('IVA', 'VAT'); por[k] = (por[k] || 0) + l.importe; });
