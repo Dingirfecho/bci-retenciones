@@ -189,6 +189,14 @@ tr.flash td{animation:fl .6s}
 .sl output{text-align:right;font-weight:600}
 input[type=range]{display:block;width:100%;accent-color:var(--electric);margin-top:4px}
 
+/* posteo en SAP */
+.sapp{margin:0;border-radius:0}
+.sapl{max-height:436px;position:relative}
+.sapl th{position:sticky;top:0;z-index:1}
+.sapl tr[data-i]{cursor:pointer}
+.sapl td{height:37px}
+.sapl tr.cur td{background:var(--ghost)!important}
+
 /* probá la tuya */
 input[type=text],input[type=date],select,textarea{width:100%;font:inherit;font-size:13px;border:1px solid var(--sky);border-radius:var(--r3);background:#fff;padding:8px 11px;color:var(--navy)}
 textarea{resize:vertical}
@@ -222,7 +230,7 @@ label.lbl{display:block;font-size:13px;font-weight:600;margin:16px 0 5px}
 .erp-t{display:flex;justify-content:space-between;gap:10px;background:#354a5f;color:#fff;padding:8px 12px;font-size:13px}
 .erp-h{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 14px;padding:10px 12px;border-bottom:1px solid #c3ccd5;background:#fff}
 .erp-h label{display:block;font-size:10px;color:#556b82}
-.erp-h span{display:block;border:1px solid #bfc9d3;background:#fff;padding:3px 6px;min-height:22px}
+.erp-h span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid #bfc9d3;background:#fff;padding:3px 6px;min-height:22px}
 .erp-g th{background:#eef1f4;color:#556b82;border-bottom:1px solid #c3ccd5;padding:5px 8px}
 .erp-g td{border-bottom:1px solid #e1e6eb;padding:5px 8px;background:#fff!important}
 .erp-f{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;background:#eef1f4}

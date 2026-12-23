@@ -65,8 +65,9 @@ var STEPS = [
   { k: 'lec', n: '02', es: 'Lectura', en: 'Reading', hold: 2000 },
   { k: 'ctl', n: '03', es: 'Controles', en: 'Checks', hold: 3500 },
   { k: 'exc', n: '04', es: 'Excepciones', en: 'Exceptions', hold: 2000 },
-  { k: 'res', n: '05', es: 'Resultado', en: 'Result', hold: 9000 },
-  { k: 'num', n: '06', es: 'El número', en: 'The number', hold: 9000 },
+  { k: 'asi', n: '05', es: 'Asiento', en: 'Journal entry', hold: 6000 },
+  { k: 'sap', n: '06', es: 'Posteo en SAP', en: 'SAP posting', hold: 5000 },
+  { k: 'res', n: '07', es: 'Resultado', en: 'Result', hold: 10000 },
   { k: 'try', n: '+', es: 'Probá la tuya', en: 'Try your own', hold: 0 }
 ];
 var N_RECORRIDO = STEPS.length - 1;
@@ -83,7 +84,7 @@ function pintarNav() {
   $('#b-prev span').textContent = T('Anterior', 'Back');
   $('#b-next span').textContent = T('Siguiente', 'Next');
   $('#b-play').firstChild.textContent = S.auto ? '❚❚ ' : '▶ ';
-  $('#b-play span').textContent = S.auto ? T('Pausar recorrido', 'Pause walkthrough') : T('Recorrido automático (1:30)', 'Auto walkthrough (1:30)');
+  $('#b-play span').textContent = S.auto ? T('Pausar recorrido', 'Pause walkthrough') : T('Recorrido automático (1:45)', 'Auto walkthrough (1:45)');
   $('#b-prev').disabled = S.step === 0; $('#b-next').disabled = S.step === STEPS.length - 1;
   $('#prog').style.width = (Math.min(S.step, N_RECORRIDO - 1) / (N_RECORRIDO - 1) * 100) + '%';
 }
@@ -108,8 +109,8 @@ async function ir(i, animar) {
 /* ════ 00 · Inicio ════ */
 var RENDER = {};
 RENDER.intro = async function (st, tok) {
-  cap('Una empresa argentina recibe 18 constancias de retención de sus clientes. Veamos cómo se leen, se controlan y quedan listas para el ERP.',
-    'An Argentine company receives 18 tax-withholding certificates from its customers. Watch them get read, checked and made ready for the ERP.');
+  cap('Una empresa argentina recibe 18 constancias de retención de sus clientes. Veamos cómo se leen, se controlan y quedan contabilizadas en SAP.',
+    'An Argentine company receives 18 tax-withholding certificates from its customers. Watch them get read, checked and posted in SAP.');
   var juris = {}; CONSTANCIAS.forEach(function (c) { if (c.jurisdiccion) juris[c.jurisdiccion] = 1; });
   st.innerHTML = '<div class="hero"><div><div class="kicker">' + T('00 · El problema', '00 · The problem') + '</div>' +
     '<h2>' + T('Cada retención trae una constancia. <span class="acc">Alguien tiene que leerla, controlarla y cargarla.</span>', 'Every withholding comes with a certificate. <span class="acc">Someone has to read it, check it and key it in.</span>') + '</h2>' +
@@ -122,7 +123,7 @@ RENDER.intro = async function (st, tok) {
     '<div class="row"><span class="k">' + T('Constancias recibidas', 'Certificates received') + '</span><span class="v">' + CONSTANCIAS.length + '</span></div>' +
     '<div class="row"><span class="k">' + T('Impuestos', 'Taxes') + '</span><span class="v">IIBB (' + Object.keys(juris).length + ' ' + T('jurisdicciones', 'provinces') + ') · ' + T('Ganancias', 'Income tax') + ' · ' + T('IVA', 'VAT') + '</span></div>' +
     '</div></div>' +
-    '<div class="pipe"><span><b>01</b>' + T('Recepción', 'Intake') + '</span><span><b>02</b>' + T('Lectura (LLM)', 'Reading (LLM)') + '</span><span><b>03</b>' + T('Controles', 'Checks') + '</span><span><b>04</b>' + T('Excepciones', 'Exceptions') + '</span><span><b>05</b>' + T('Resultado', 'Result') + '</span></div>' +
+    '<div class="pipe"><span><b>01</b>' + T('Recepción', 'Intake') + '</span><span><b>02</b>' + T('Lectura (LLM)', 'Reading (LLM)') + '</span><span><b>03</b>' + T('Controles', 'Checks') + '</span><span><b>04</b>' + T('Excepciones', 'Exceptions') + '</span><span><b>05</b>' + T('Asiento', 'Journal entry') + '</span><span><b>06</b>' + T('Posteo en SAP', 'SAP posting') + '</span><span><b>07</b>' + T('Resultado', 'Result') + '</span></div>' +
     '<div class="btnrow" style="margin-top:20px"><button class="btn pri" id="go1">' + T('Procesar el lote →', 'Process the batch →') + '</button><button class="btn" id="go2">' + T('Probá con tu constancia', 'Try your own certificate') + '</button></div></div></div>';
   $('#go1').onclick = function () { ir(1, true); };
   $('#go2').onclick = function () { parar(); ir(STEPS.length - 1, true); };
@@ -313,7 +314,7 @@ RENDER.exc = async function (st, tok, animar) {
   if (hechas) cap(n + ' de ' + n + ' excepciones resueltas en menos de un minuto.', n + ' of ' + n + ' exceptions resolved in under a minute.');
 };
 
-/* ════ 05 · Resultado ════ */
+/* ════ 05 · Asiento ════ */
 function minutosLote() {
   return { manual: CONSTANCIAS.length * 6, sol: 10 + EXC_INI.length * 2 };
 }
@@ -327,21 +328,21 @@ function csv() {
   var s = [h].concat(rows).map(function (r) { return r.map(function (v) { v = String(v == null ? '' : v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(';'); }).join('\n');
   var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + s], { type: 'text/csv' })); a.download = 'retenciones_2026-12.csv'; a.click();
 }
-RENDER.res = async function (st, tok, animar) {
-  cap('Resultado: crédito fiscal por impuesto y jurisdicción, y el asiento listo para el ERP. Sin cargas duplicadas.',
-    'Result: tax credit by tax and province, and the journal entry ready for the ERP. No duplicate entries.');
+RENDER.asi = async function (st, tok, animar) {
+  cap('El lote queda cerrado: crédito fiscal por impuesto y jurisdicción, y el asiento armado para que lo apruebe una persona.',
+    'The batch is closed: tax credit by tax and province, and the journal entry ready for a person to approve.');
   marcarPendientes();
-  var R = resumenLote(CONSTANCIAS), m = minutosLote();
+  var R = resumenLote(CONSTANCIAS);
   var dup = CONSTANCIAS.filter(function (c) { return c.duplicada; }).length;
   var pend = CONSTANCIAS.filter(function (c) { return !c.duplicada && c.estado === 'pendiente'; }).length;
   var cargadas = CONSTANCIAS.length - dup - pend;
   var exceso = EXC_INI.filter(function (e) { return e.tipo === 'alicuota'; }).reduce(function (s, e) { return s + e.monto; }, 0);
-  st.innerHTML = '<div class="kicker">' + T('05 · Resultado', '05 · Result') + '</div><h2 class="stitle">' + T('El lote cerrado, listo para el ERP y la declaración', 'The batch closed, ready for the ERP and the tax return') + '</h2>' +
+  st.innerHTML = '<div class="kicker">' + T('05 · Asiento', '05 · Journal entry') + '</div><h2 class="stitle">' + T('El lote cerrado, con el asiento listo para aprobar', 'The batch closed, with the journal entry ready to approve') + '</h2>' +
     '<div class="kpis" style="margin-top:14px">' +
-    '<div class="kpi"><div class="l">' + T('Constancias cargadas', 'Certificates loaded') + '</div><div class="v">' + cargadas + ' / ' + (CONSTANCIAS.length - dup) + '</div><div class="s">' + dup + ' ' + T('duplicada descartada', 'duplicate discarded') + (pend ? ' · ' + pend + ' ' + T('esperando a una persona', 'waiting for a person') : '') + '</div></div>' +
-    '<div class="kpi"><div class="l">' + T('Crédito fiscal registrado', 'Tax credit booked') + '</div><div class="v acc">' + ars(R.total) + '</div><div class="s">' + T('por impuesto y jurisdicción', 'by tax and province') + '</div></div>' +
+    '<div class="kpi"><div class="l">' + T('Constancias listas', 'Certificates ready') + '</div><div class="v">' + cargadas + ' / ' + (CONSTANCIAS.length - dup) + '</div><div class="s">' + (pend ? pend + ' ' + T('esperando a una persona', 'waiting for a person') : T('sin pendientes', 'none pending')) + '</div></div>' +
+    '<div class="kpi"><div class="l">' + T('Crédito fiscal del lote', 'Batch tax credit') + '</div><div class="v acc">' + ars(R.total) + '</div><div class="s">' + T('por impuesto y jurisdicción', 'by tax and province') + '</div></div>' +
     '<div class="kpi"><div class="l">' + T('Retenido de más detectado', 'Excess withholding found') + '</div><div class="v">' + ars(exceso) + '</div><div class="s">' + T('con el reclamo redactado', 'with the claim drafted') + '</div></div>' +
-    '<div class="kpi"><div class="l">' + T('Tiempo de la persona', 'Human time') + '</div><div class="v">≈ ' + m.sol + ' min</div><div class="s">' + T('a mano: ≈ ', 'by hand: ≈ ') + nfmt(m.manual / 60, 1) + ' h</div></div></div>' +
+    '<div class="kpi"><div class="l">' + T('Duplicadas descartadas', 'Duplicates discarded') + '</div><div class="v">' + dup + '</div><div class="s">' + T('llegó por mail y por carpeta', 'came by email and folder') + '</div></div></div>' +
     '<div class="grid2"><div class="cd"><div class="ch k"><span>' + T('Crédito fiscal por impuesto', 'Tax credit by tax') + '</span><span>' + T('base para la DDJJ', 'basis for the return') + '</span></div><div class="tw flat"><table><thead><tr><th>' + T('Impuesto', 'Tax') + '</th><th style="text-align:right">' + T('Constancias', 'Certificates') + '</th><th style="text-align:right">' + T('Importe', 'Amount') + '</th></tr></thead><tbody>' +
     R.lineas.map(function (l) { return '<tr><td>' + impNom(l) + '</td><td style="text-align:right">' + l.n + '</td><td style="text-align:right">' + ars(l.importe) + '</td></tr>'; }).join('') +
     '<tr class="tot"><td>Total</td><td style="text-align:right">' + cargadas + '</td><td style="text-align:right">' + ars(R.total) + '</td></tr></tbody></table></div></div>' +
@@ -355,21 +356,90 @@ RENDER.res = async function (st, tok, animar) {
   if (animar) { $$('.kpi', st).forEach(function (k, i) { k.style.opacity = 0; setTimeout(function () { k.style.transition = 'opacity .4s'; k.style.opacity = 1; }, 250 * i); }); await w(1200, tok); }
 };
 
-/* ════ 06 · El número ════ */
+/* ════ 06 · Posteo en SAP (vista simulada) ════ */
+function cuentaSAP(c) { return { IIBB: '1140301', GAN: '1140101', IVA: '1140201' }[c.impuesto] || '1140900'; }
+/* Documento contable de una constancia. e = { t: estado del título, ok, pie } */
+function docSAP(c, e) {
+  var hoy = new Date().toISOString().slice(0, 10).split('-').reverse().join('.');
+  var fdoc = (c.fecha || '').split('-').reverse().join('.');
+  var desc = (c.impuesto === 'GAN' ? 'Ret. Ganancias' : c.impuesto === 'IVA' ? 'Ret. IVA' : 'Ret. IIBB ' + (c.jurisdiccion || '')) + ' ' + (c.numero || '');
+  var cli = 'C' + String(c.cuitAgente || '').replace(/\D/g, '').slice(2, 10);
+  var nfm = function (n) { return Number(n || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  return '<div class="erp"><div class="erp-t"><span>' + T('Contabilizar documento: vista de resumen', 'Post document: overview') + '</span><span>' + esc(e.t) + '</span></div>' +
+      '<div class="erp-h">' +
+      [[T('Sociedad', 'Company code'), '1000'], [T('Clase de documento', 'Document type'), 'DZ'], [T('Fecha documento', 'Document date'), fdoc], [T('Fecha contable', 'Posting date'), hoy], [T('Referencia', 'Reference'), c.numero || ''], [T('Texto cabecera', 'Header text'), desc.slice(0, 25)], [T('Moneda', 'Currency'), 'ARS']].map(function (f) { return '<div><label>' + f[0] + '</label><span>' + esc(f[1]) + '</span></div>'; }).join('') +
+      '</div><table class="erp-g"><thead><tr><th>Pos</th><th>CT</th><th>' + T('Cuenta', 'Account') + '</th><th>' + T('Denominación', 'Description') + '</th><th style="text-align:right">' + T('Importe', 'Amount') + '</th><th>' + T('Asignación', 'Assignment') + '</th></tr></thead><tbody>' +
+      '<tr><td>001</td><td>40</td><td>' + cuentaSAP(c) + '</td><td>' + esc((PARAM.cuentas[c.impuesto] || '').replace(/^[\d.]+ /, '') + (c.jurisdiccion ? ' ' + c.jurisdiccion : '')) + '</td><td style="text-align:right">' + nfm(c.importe) + '</td><td>' + esc(c.numero || '') + '</td></tr>' +
+      '<tr><td>002</td><td>15</td><td>' + cli + '</td><td>' + esc(c.agente || '') + '</td><td style="text-align:right">' + nfm(c.importe) + '-</td><td>' + esc(c.numero || '') + '</td></tr>' +
+      '</tbody></table><div class="erp-f"><span>' + T('Debe', 'Debit') + ' ' + nfm(c.importe) + ' · ' + T('Haber', 'Credit') + ' ' + nfm(c.importe) + ' · ' + T('Saldo', 'Balance') + ' 0,00</span><span class="' + (e.ok ? 'okc' : 'wrc') + '">● ' + esc(e.pie) + '</span></div></div>';
+}
+function notaSAP() {
+  return '<p class="note" style="margin-top:8px">' + T('Vista simulada. En el cliente se carga por BAPI, IDoc o archivo de carga masiva, con la sociedad, cuentas y clase de documento que use. CT 40 = debe a cuenta de mayor, CT 15 = haber al cliente (compensa la partida abierta).', 'Simulated view. At the client it loads via BAPI, IDoc or a bulk upload file, with its own company code, accounts and document type. PK 40 = G/L debit, PK 15 = customer credit (clears the open item).') + '</p>';
+}
+var SAP_DOC0 = 1400000231;                             // primer número de documento (ficticio)
+RENDER.sap = async function (st, tok, animar) {
+  cap('Con el lote aprobado, cada retención se contabiliza en SAP: debe a la cuenta del impuesto, haber al cliente.',
+    'Once the batch is approved, each withholding is posted in SAP: debit to the tax account, credit to the customer.');
+  marcarPendientes();
+  var docs = CONSTANCIAS.filter(function (c) { return !c.duplicada && c.estado !== 'pendiente'; });
+  var ret = CONSTANCIAS.filter(function (c) { return !c.duplicada && c.estado === 'pendiente'; });
+  var nro = function (i) { return String(SAP_DOC0 + i); };
+  st.innerHTML = '<div class="kicker">' + T('06 · Posteo en SAP', '06 · SAP posting') + '</div><h2 class="stitle">' + T('Lo aprobado queda contabilizado en SAP', 'What was approved gets posted in SAP') + '</h2>' +
+    '<div class="grid2 sapg" style="margin-top:14px"><div class="cd"><div class="ch k"><span>' + T('Lote aprobado', 'Approved batch') + '</span><span id="s-n"></span></div><div class="prog sapp"><i id="s-p"></i></div><div class="tw flat sapl"><table class="tight"><thead><tr><th>' + T('Constancia', 'Certificate') + '</th><th style="text-align:right">' + T('Importe', 'Amount') + '</th><th>' + T('Documento SAP', 'SAP document') + '</th></tr></thead><tbody>' +
+    docs.map(function (c, i) { return '<tr data-i="' + i + '"><td><b>' + c.id + '</b> · ' + impCorto(c) + '</td><td style="text-align:right">' + ars(c.importe) + '</td><td class="sd"></td></tr>'; }).join('') +
+    ret.map(function (c) { return '<tr><td><b>' + c.id + '</b> · ' + impCorto(c) + '</td><td style="text-align:right">' + ars(c.importe) + '</td><td><span class="chip wr">' + T('Espera aprobación', 'Awaiting approval') + '</span></td></tr>'; }).join('') +
+    '</tbody></table></div></div>' +
+    '<div><div id="s-doc"></div>' + notaSAP() + '<div id="s-fin"></div></div></div>';
+  var trs = $$('.sapl tr[data-i]'), total = 0;
+  function ver(i, listo) {
+    var c = docs[i];
+    $('#s-doc').innerHTML = docSAP(c, listo ? { t: T('Documento ', 'Document ') + nro(i), ok: true, pie: T('Documento ' + nro(i) + ' contabilizado en sociedad 1000', 'Document ' + nro(i) + ' posted in company code 1000') } : { t: T('Contabilizando…', 'Posting…'), ok: true, pie: T('Verificando cuentas y período', 'Checking accounts and period') });
+    trs.forEach(function (t, j) { t.classList.toggle('cur', j === i); });
+  }
+  function postear(i) {
+    total = Math.round((total + docs[i].importe) * 100) / 100;
+    trs[i].querySelector('.sd').innerHTML = '<span class="chip ok">✓ ' + nro(i) + '</span>';
+    $('#s-n').textContent = (i + 1) + ' / ' + docs.length; $('#s-p').style.width = ((i + 1) / docs.length * 100) + '%';
+  }
+  $('#s-n').textContent = '0 / ' + docs.length;
+  for (var i = 0; i < docs.length; i++) {
+    if (animar) {
+      ver(i, false);
+      var l = $('.sapl'); l.scrollTop = Math.max(0, trs[i].offsetTop - l.clientHeight / 2);
+      if (!(await w(i ? 130 : 1800, tok))) return;
+    }
+    postear(i);
+    if (animar) { ver(i, true); if (!(await w(i ? 300 : 1800, tok))) return; }
+  }
+  if (docs.length) ver(animar ? docs.length - 1 : 0, true);
+  trs.forEach(function (t) { t.onclick = function () { parar(); ver(+t.dataset.i, true); }; });
+  $('#s-fin').innerHTML = '<div class="sim"><b>' + docs.length + ' ' + T('documentos contabilizados por ', 'documents posted for ') + ars(total) + '.</b> ' +
+    T('Hasta acá llega la solución: del mail al documento en SAP, con la constancia de respaldo en cada asiento.', 'This is where the solution ends: from the email to the SAP document, with the certificate behind every entry.') + (ret.length ? ' ' + ret.length + ' ' + T('esperan que una persona las apruebe.', 'await a person\'s approval.') : '') + '</div>';
+  if (animar) cap('Hasta acá llega la solución: del mail al documento contabilizado en SAP. ' + docs.length + ' documentos, sin cargar nada a mano.',
+    'This is where the solution ends: from the email to the document posted in SAP. ' + docs.length + ' documents, nothing keyed in by hand.');
+};
+
+/* ════ 07 · Resultado ════ */
 var NUM = { constancias: 400, minManual: 6, lotes: 4, minRevisionLote: 10, pctExcep: 0.12, minExcep: 5, costoHora: 15 };
-RENDER.num = async function (st, tok, animar) {
-  var m = minutosLote();
+RENDER.res = async function (st, tok, animar) {
+  marcarPendientes();
+  var m = minutosLote(), R = resumenLote(CONSTANCIAS);
+  var exceso = EXC_INI.filter(function (e) { return e.tipo === 'alicuota'; }).reduce(function (s, e) { return s + e.monto; }, 0);
+  var nDocs = R.lineas.reduce(function (s, l) { return s + l.n; }, 0);
   function sl(k, es, en, min, max, step, fmt) {
     return '<div class="sl"><label>' + T(es, en) + '<input type="range" data-k="' + k + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + NUM[k] + '"></label><output data-o="' + k + '">' + (fmt ? fmt(NUM[k]) : NUM[k]) + '</output></div>';
   }
-  st.innerHTML = '<div class="kicker">' + T('06 · El número', '06 · The number') + '</div><h2 class="stitle">' + T('Horas recuperadas, con los volúmenes de cada empresa', 'Hours recovered, with each company\'s volumes') + '</h2>' +
-    '<div class="num" style="margin-top:14px"><div class="cd"><div class="ch ac"><span>' + T('Por mes', 'Per month') + '</span><span>' + T('mové los valores', 'move the sliders') + '</span></div><div class="cb">' +
+  st.innerHTML = '<div class="kicker">' + T('07 · Resultado', '07 · Result') + '</div><h2 class="stitle">' + T('Qué gana la empresa: horas, crédito fiscal y control', 'What the company gains: hours, tax credit and control') + '</h2>' +
+    '<div class="kpis" style="margin-top:14px"><div class="kpi"><div class="l">' + T('Tiempo de la persona en este lote', 'Human time in this batch') + '</div><div class="v acc">≈ ' + m.sol + ' min</div><div class="s">' + T('a mano: ≈ ', 'by hand: ≈ ') + nfmt(m.manual / 60, 1) + ' h</div></div>' +
+    '<div class="kpi"><div class="l">' + T('Documentos en SAP', 'Documents in SAP') + '</div><div class="v">' + nDocs + '</div><div class="s">' + T('0 cargas a mano · 0 duplicadas', '0 keyed by hand · 0 duplicates') + '</div></div>' +
+    '<div class="kpi"><div class="l">' + T('Crédito fiscal registrado', 'Tax credit booked') + '</div><div class="v">' + ars(R.total) + '</div><div class="s">' + T('con su constancia de respaldo', 'backed by its certificates') + '</div></div>' +
+    '<div class="kpi"><div class="l">' + T('Retenido de más, a reclamar', 'Excess withheld, to claim') + '</div><div class="v">' + ars(exceso) + '</div><div class="s">' + T('detectado por el control de padrón', 'found by the registry check') + '</div></div></div>' +
+    '<div class="num"><div class="cd"><div class="ch ac"><span>' + T('Por mes', 'Per month') + '</span><span>' + T('mové los valores', 'move the sliders') + '</span></div><div class="cb">' +
     '<div class="giant" id="n-h">0</div><div class="kicker" style="margin-top:6px">' + T('horas recuperadas por mes', 'hours recovered per month') + '</div>' +
     '<div class="vs"><div><div class="note">' + T('A mano', 'By hand') + ' · <b id="n-man"></b></div><div class="bar"><i id="n-bm" style="width:100%"></i></div></div><div><div class="note">' + T('Con la solución', 'With the solution') + ' · <b id="n-sol"></b></div><div class="bar a"><i id="n-ba"></i></div></div></div>' +
     '<div class="row"><span class="k">' + T('Ahorro de tiempo', 'Time saved') + '</span><span class="v" id="n-p"></span></div>' +
     '<div class="row"><span class="k">' + T('Valor por año', 'Value per year') + '</span><span class="v" id="n-usd"></span></div>' +
-    '<div class="row"><span class="k">' + T('Cargas duplicadas', 'Duplicate entries') + '</span><span class="v">0</span></div>' +
-    '<div class="row"><span class="k">' + T('Constancias controladas contra padrón', 'Certificates checked against registry') + '</span><span class="v">100%</span></div></div></div>' +
+    '</div></div>' +
     '<div class="cd"><div class="ch k"><span>' + T('Supuestos', 'Assumptions') + '</span><span>' + T('editables', 'editable') + '</span></div><div class="cb">' +
     sl('constancias', 'Constancias por mes', 'Certificates per month', 50, 2000, 50) +
     sl('minManual', 'Minutos a mano por constancia', 'Manual minutes per certificate', 2, 15, 1) +
@@ -385,8 +455,8 @@ RENDER.num = async function (st, tok, animar) {
     $('#n-p').textContent = Math.round(r.pct * 100) + '%';
     $('#n-usd').textContent = 'USD ' + nfmt(Math.round(r.ahorroAnualUSD / 100) * 100);
     if (!anim) $('#n-h').textContent = nfmt(r.ahorroH, 0);
-    cap('El número: con ' + NUM.constancias + ' constancias por mes son ~' + nfmt(r.manualH, 0) + ' horas a mano. Con la solución, ~' + nfmt(r.solH, 0) + ' de revisión. ' + nfmt(r.ahorroH, 0) + ' horas recuperadas cada mes.',
-      'The number: ' + NUM.constancias + ' certificates a month take ~' + nfmt(r.manualH, 0) + ' hours by hand. With the solution, ~' + nfmt(r.solH, 0) + ' hours of review. ' + nfmt(r.ahorroH, 0) + ' hours recovered every month.');
+    cap('Resultado: con ' + NUM.constancias + ' constancias por mes son ~' + nfmt(r.manualH, 0) + ' horas a mano. Con la solución, ~' + nfmt(r.solH, 0) + ' de revisión. ' + nfmt(r.ahorroH, 0) + ' horas recuperadas cada mes.',
+      'Result: ' + NUM.constancias + ' certificates a month take ~' + nfmt(r.manualH, 0) + ' hours by hand. With the solution, ~' + nfmt(r.solH, 0) + ' hours of review. ' + nfmt(r.ahorroH, 0) + ' hours recovered every month.');
     return r;
   }
   $$('input[type=range]', st).forEach(function (i) { i.oninput = function () { NUM[i.dataset.k] = +i.value; upd(); }; });
@@ -576,27 +646,14 @@ function evaluarTry() {
 TRY.vista = 'sap';
 TRY.hist = [];
 try { TRY.hist = JSON.parse(sessionStorage.getItem('bci_ret_hist') || '[]'); } catch (e) {}
-function cuentaSAP(c) { return { IIBB: '1140301', GAN: '1140101', IVA: '1140201' }[c.impuesto] || '1140900'; }
 function sistemasTry(c, ok) {
   var el = $('#t-sys'); if (!el) return;
   var est = ok ? T('Lista para cargar', 'Ready to load') : T('En excepción', 'Exception');
-  var hoy = new Date().toISOString().slice(0, 10).split('-').reverse().join('.');
-  var fdoc = (c.fecha || '').split('-').reverse().join('.');
-  var desc = (c.impuesto === 'GAN' ? 'Ret. Ganancias' : c.impuesto === 'IVA' ? 'Ret. IVA' : 'Ret. IIBB ' + (c.jurisdiccion || '')) + ' ' + (c.numero || '');
-  var cli = 'C' + String(c.cuitAgente || '').replace(/\D/g, '').slice(2, 10);
-  var nfm = function (n) { return Number(n || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   var tabs = [['sap', T('ERP · asiento (estilo SAP)', 'ERP · journal entry (SAP-style)')], ['dash', T('Tablero de retenciones', 'Withholdings dashboard')]];
   var html = '<div class="sub">' + T('Cómo queda en tus sistemas', 'How it lands in your systems') + '</div>' +
     '<div class="stabs" id="t-vt">' + tabs.map(function (t) { return '<button class="stab' + (TRY.vista === t[0] ? ' on' : '') + '" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
   if (TRY.vista === 'sap') {
-    html += '<div class="erp"><div class="erp-t"><span>' + T('Contabilizar documento: vista de resumen', 'Post document: overview') + '</span><span>' + (ok ? T('Listo para contabilizar', 'Ready to post') : T('Retenido: espera aprobación', 'Held: awaiting approval')) + '</span></div>' +
-      '<div class="erp-h">' +
-      [[T('Sociedad', 'Company code'), '1000'], [T('Clase de documento', 'Document type'), 'DZ'], [T('Fecha documento', 'Document date'), fdoc], [T('Fecha contable', 'Posting date'), hoy], [T('Referencia', 'Reference'), c.numero || ''], [T('Texto cabecera', 'Header text'), desc.slice(0, 25)], [T('Moneda', 'Currency'), 'ARS']].map(function (f) { return '<div><label>' + f[0] + '</label><span>' + esc(f[1]) + '</span></div>'; }).join('') +
-      '</div><table class="erp-g"><thead><tr><th>Pos</th><th>CT</th><th>' + T('Cuenta', 'Account') + '</th><th>' + T('Denominación', 'Description') + '</th><th style="text-align:right">' + T('Importe', 'Amount') + '</th><th>' + T('Asignación', 'Assignment') + '</th></tr></thead><tbody>' +
-      '<tr><td>001</td><td>40</td><td>' + cuentaSAP(c) + '</td><td>' + esc((PARAM.cuentas[c.impuesto] || '').replace(/^[\d.]+ /, '') + (c.jurisdiccion ? ' ' + c.jurisdiccion : '')) + '</td><td style="text-align:right">' + nfm(c.importe) + '</td><td>' + esc(c.numero || '') + '</td></tr>' +
-      '<tr><td>002</td><td>15</td><td>' + cli + '</td><td>' + esc(c.agente || '') + '</td><td style="text-align:right">' + nfm(c.importe) + '-</td><td>' + esc(c.numero || '') + '</td></tr>' +
-      '</tbody></table><div class="erp-f"><span>' + T('Debe', 'Debit') + ' ' + nfm(c.importe) + ' · ' + T('Haber', 'Credit') + ' ' + nfm(c.importe) + ' · ' + T('Saldo', 'Balance') + ' 0,00</span><span class="' + (ok ? 'okc' : 'wrc') + '">' + (ok ? '● ' + T('Se contabiliza al aprobar el lote', 'Posts when the batch is approved') : '● ' + T('No se contabiliza: está en excepciones', 'Not posted: it is in exceptions')) + '</span></div></div>' +
-      '<p class="note" style="margin-top:6px">' + T('Vista simulada. En el cliente se carga por BAPI, IDoc o archivo de carga masiva, con la sociedad, cuentas y clase de documento que use. CT 40 = debe a cuenta de mayor, CT 15 = haber al cliente (compensa la partida abierta).', 'Simulated view. At the client it loads via BAPI, IDoc or a bulk upload file, with its own company code, accounts and document type. PK 40 = G/L debit, PK 15 = customer credit (clears the open item).') + '</p>';
+    html += docSAP(c, { t: ok ? T('Listo para contabilizar', 'Ready to post') : T('Retenido: espera aprobación', 'Held: awaiting approval'), ok: ok, pie: ok ? T('Se contabiliza al aprobar el lote', 'Posts when the batch is approved') : T('No se contabiliza: está en excepciones', 'Not posted: it is in exceptions') }) + notaSAP();
   } else {
     var R = resumenLote(CONSTANCIAS), por = {};
     R.lineas.forEach(function (l) { var k = l.impuesto === 'IIBB' ? 'IIBB ' + l.jurisdiccion : l.impuesto === 'GAN' ? T('Ganancias', 'Income tax') : T('IVA', 'VAT'); por[k] = (por[k] || 0) + l.importe; });
